@@ -53,3 +53,8 @@ export function redact(text: string) {
     if (s) out = out.replaceAll(s, "[REDACTED]");
   return out;
 }
+
+export const configurationLocation =
+  process.env.JARVIS_DESKTOP === "1"
+    ? "JARVIS → Desktop Configuration"
+    : ".env.local";

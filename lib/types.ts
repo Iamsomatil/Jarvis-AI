@@ -39,6 +39,7 @@ export interface ServiceHealth {
   lastError: string | null;
 }
 export interface Health {
+  desktop?: boolean;
   grok: ServiceHealth;
   fish: ServiceHealth;
   missing: string[];

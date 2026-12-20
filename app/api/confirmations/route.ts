@@ -12,7 +12,7 @@ export async function POST(req: Request) {
     const c = consumeConfirmation(b.id);
     if (!c) throw new HttpError(410, "Confirmation expired or already used.");
     const result = b.approve
-      ? executeTool(c.name, c.args, true)
+      ? await executeTool(c.name, c.args, true)
       : { cancelled: true };
     saveMessage({
       id: crypto.randomUUID(),

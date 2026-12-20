@@ -15,3 +15,7 @@ data/
 test-results/
 playwright-report/
 *.tsbuildinfo
+desktop/.swift-cache/
+*.app/
+__pycache__/
+*.py[cod]

@@ -3,7 +3,12 @@ import type {
   ResponseInput,
   ResponseOutputItem,
 } from "openai/resources/responses/responses";
-import { env, models, grokReady } from "@/lib/config/env";
+import {
+  env,
+  models,
+  grokReady,
+  configurationLocation,
+} from "@/lib/config/env";
 import { getSettings, relevantMemories, metric } from "@/lib/memory/db";
 import { personality } from "./system-prompt";
 import { executeTool, toolDefinitions } from "@/lib/tools/registry";
@@ -33,7 +38,7 @@ export async function generate(
 ) {
   if (!grokReady)
     throw Error(
-      "Configure XAI_API_KEY and XAI_MODEL in .env.local to enable intelligence.",
+      `Configure XAI_API_KEY and XAI_MODEL in ${configurationLocation} to enable intelligence.`,
     );
   const settings = getSettings();
   const model = settings.model || env.XAI_MODEL;
@@ -111,7 +116,7 @@ export async function generate(
       } catch {
         args = null;
       }
-      const result = executeTool(call.name, args);
+      const result = await executeTool(call.name, args);
       emit("tool", { name: call.name, result });
       input.push({
         type: "function_call_output",

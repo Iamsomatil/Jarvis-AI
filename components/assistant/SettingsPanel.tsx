@@ -637,7 +637,9 @@ export function SettingsPanel({
                   <span>Microphone</span>
                   <span>
                     {typeof navigator !== "undefined" && navigator.mediaDevices
-                      ? "Available in browser"
+                      ? health?.desktop
+                        ? "Available in JARVIS"
+                        : "Available in browser"
                       : "Unavailable"}
                   </span>
                 </div>
@@ -652,9 +654,19 @@ export function SettingsPanel({
                   <div className="setup-guide">
                     <h4>Finish your setup</h4>
                     <p>
-                      Create <code>.env.local</code> using{" "}
-                      <code>.env.example</code>. Set these server-side values,
-                      then restart:
+                      {health.desktop ? (
+                        <>
+                          Open JARVIS → Desktop Configuration in the macOS menu
+                          bar. Save these values to Keychain, or import your
+                          existing project:
+                        </>
+                      ) : (
+                        <>
+                          Create <code>.env.local</code> using{" "}
+                          <code>.env.example</code>. Set these server-side
+                          values, then restart:
+                        </>
+                      )}
                     </p>
                     <ul>
                       {health.missing.map((m) => (

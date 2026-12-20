@@ -66,6 +66,43 @@ export default function Home() {
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
   });
+  useEffect(() => {
+    const handler = (event: Event) => {
+      const command = (event as CustomEvent<string>).detail;
+      if (command === "settings") setSettingsOpen(true);
+      if (command === "stop") a.interrupt();
+      if (command === "mute")
+        void a
+          .saveSettings({
+            ...a.settings,
+            voiceEnabled: !a.settings.voiceEnabled,
+          })
+          .catch(() => a.setError("Could not update voice settings."));
+    };
+    window.addEventListener("jarvis-desktop-command", handler);
+    return () => window.removeEventListener("jarvis-desktop-command", handler);
+  });
+  useEffect(() => {
+    const host = (
+      window as typeof window & {
+        webkit?: {
+          messageHandlers?: {
+            jarvisStatus?: { postMessage: (value: unknown) => void };
+          };
+        };
+      }
+    ).webkit?.messageHandlers?.jarvisStatus;
+    const publish = () =>
+      host?.postMessage({
+        state: a.state,
+        voiceEnabled: a.settings.voiceEnabled,
+      });
+    publish();
+    const timer = host ? setInterval(publish, 3000) : undefined;
+    return () => {
+      if (timer) clearInterval(timer);
+    };
+  }, [a.state, a.settings.voiceEnabled]);
   const hour = now
     ? Number(
         new Intl.DateTimeFormat("en", {

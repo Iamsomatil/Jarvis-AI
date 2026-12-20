@@ -13,7 +13,7 @@ export async function POST(req: Request) {
         })
         .strict(),
     );
-    return Response.json({ result: executeTool(b.name, b.args) });
+    return Response.json({ result: await executeTool(b.name, b.args) });
   } catch (e) {
     return failure(e);
   }

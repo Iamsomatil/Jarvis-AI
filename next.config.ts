@@ -1,5 +1,8 @@
 import type { NextConfig } from "next";
 const config: NextConfig = {
+  ...(process.env.JARVIS_DESKTOP_BUILD === "1"
+    ? { output: "standalone" as const, outputFileTracingRoot: process.cwd() }
+    : {}),
   poweredByHeader: false,
   serverExternalPackages: ["node:sqlite"],
   async headers() {

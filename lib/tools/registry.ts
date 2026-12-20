@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { executeNative, nativeAvailable } from "@/lib/desktop/native";
 import * as store from "@/lib/memory/db";
 import { settingsSchema } from "@/lib/config/settings";
 const memoryOutput = z.object({
@@ -34,6 +35,40 @@ function define<T extends z.ZodType>(
   };
 }
 export const registry = {
+  open_finder: define(
+    "Open Finder on the Mac. Requires user confirmation in JARVIS and macOS.",
+    z.object({}).strict(),
+    z.object({ success: z.boolean(), target: z.string() }).strict(),
+    ["native:launch"],
+    true,
+    () => executeNative("open_finder", {}),
+  ),
+  launch_application: define(
+    "Launch an installed allowlisted Mac application, after user approval.",
+    z
+      .object({
+        bundleId: z.enum([
+          "com.apple.finder",
+          "com.apple.Safari",
+          "com.apple.TextEdit",
+          "com.apple.calculator",
+          "com.apple.Notes",
+        ]),
+      })
+      .strict(),
+    z.object({ success: z.boolean(), target: z.string() }).strict(),
+    ["native:launch"],
+    true,
+    (args) => executeNative("launch_application", args),
+  ),
+  open_documents: define(
+    "Open the Documents folder explicitly selected by the user in macOS.",
+    z.object({}).strict(),
+    z.object({ success: z.boolean(), target: z.string() }).strict(),
+    ["native:documents"],
+    true,
+    () => executeNative("open_documents", {}),
+  ),
   current_datetime: define(
     "Get the current date and time.",
     z.object({}).strict(),
@@ -137,13 +172,19 @@ export const registry = {
   ),
 };
 export type ToolName = keyof typeof registry;
-export const toolDefinitions = Object.entries(registry).map(([name, t]) => ({
-  type: "function" as const,
-  name,
-  description: t.description,
-  parameters: z.toJSONSchema(t.input),
-  strict: false,
-}));
+export const toolDefinitions = Object.entries(registry)
+  .filter(
+    ([name]) =>
+      !["open_finder", "launch_application", "open_documents"].includes(name) ||
+      nativeAvailable(),
+  )
+  .map(([name, t]) => ({
+    type: "function" as const,
+    name,
+    description: t.description,
+    parameters: z.toJSONSchema(t.input),
+    strict: false,
+  }));
 export function executeTool(name: string, args: unknown, confirmed = false) {
   if (!Object.hasOwn(registry, name)) return { error: "Tool unavailable." };
   const t = registry[name as ToolName];
@@ -151,7 +192,12 @@ export function executeTool(name: string, args: unknown, confirmed = false) {
     const validated = t.input.parse(args);
     if (t.confirmation && !confirmed)
       return { confirmation: store.pending(name, validated) };
-    return t.output.parse(t.execute(validated));
+    const result = t.execute(validated);
+    if (result instanceof Promise)
+      return result
+        .then((value) => t.output.parse(value))
+        .catch(() => ({ error: "Native action was declined or unavailable." }));
+    return t.output.parse(result);
   } catch {
     return { error: "Tool failed: invalid input or operation unavailable." };
   }

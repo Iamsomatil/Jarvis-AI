@@ -1,4 +1,9 @@
-import { env, ttsReady, sttReady } from "@/lib/config/env";
+import {
+  env,
+  ttsReady,
+  sttReady,
+  configurationLocation,
+} from "@/lib/config/env";
 import { serviceStatus } from "@/lib/ai/grok-client";
 import { HttpError } from "@/lib/security/http";
 import { metric } from "@/lib/memory/db";
@@ -42,7 +47,7 @@ export async function synthesize(
   if (!ttsReady)
     throw new HttpError(
       503,
-      "Configure Fish Audio key, voice reference ID and TTS model in .env.local.",
+      `Configure Fish Audio key, voice reference ID and TTS model in ${configurationLocation}.`,
     );
   return request(
     "tts",
@@ -72,7 +77,7 @@ export async function transcribe(
   if (!sttReady)
     throw new HttpError(
       503,
-      "Configure FISH_AUDIO_API_KEY and FISH_AUDIO_STT_MODEL in .env.local.",
+      `Configure FISH_AUDIO_API_KEY and FISH_AUDIO_STT_MODEL in ${configurationLocation}.`,
     );
   const form = new FormData();
   form.set("audio", audio);

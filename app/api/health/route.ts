@@ -20,6 +20,7 @@ export async function GET(req: Request) {
       missing,
       models,
       version: "1.0.0",
+      desktop: process.env.JARVIS_DESKTOP === "1",
       metrics: metrics(),
     });
   } catch (e) {

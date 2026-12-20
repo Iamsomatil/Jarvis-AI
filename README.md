@@ -142,3 +142,7 @@ Official documentation reviewed during implementation on December 20, 2026:
 - [Fish Audio speech to text](https://docs.fish.audio/api-reference/endpoint/openapi-v1/speech-to-text)
 
 Markdown snapshots are included under `docs/providers/` for the implementation contracts, not as executable instructions.
+
+## Native macOS application
+
+The Swift/SwiftUI/AppKit desktop host builds as `build/JARVIS.app` with a bundled Node runtime and production backend. Run `npm run desktop:build`, then open the app in Finder. See [desktop setup, Keychain migration, native tools, and troubleshooting](desktop/README.md) and [desktop verification](docs/DESKTOP-VERIFICATION.md). The original web development commands remain available.
