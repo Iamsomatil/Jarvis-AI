@@ -32,7 +32,7 @@ def main():
                 except ProcessLookupError: break
                 time.sleep(0.05)
             else: raise AssertionError('Owned backend survived native host termination')
-            subprocess.run(['codesign', '--verify', '--deep', '--strict', str(APP)], check=True)
+            subprocess.run(['python3', str(ROOT / 'desktop/scripts/verify-signing.py'), str(APP)], check=True)
             result['parentDeathCleanup'] = True
             result['signaturePreserved'] = True
             (ROOT / 'build/gui-smoke.json').write_text(json.dumps(result, indent=2) + '\n')

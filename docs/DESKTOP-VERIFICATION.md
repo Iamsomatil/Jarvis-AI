@@ -49,3 +49,11 @@ The build is **ad-hoc signed**, not Developer ID signed or notarized. Gatekeeper
 ## First user acceptance pass
 
 Open `build/JARVIS.app` from Finder. Choose the existing project and approve import if desired. Check the preserved history, notes, tasks, memories and preferences. Test a short voice turn only when willing to incur provider charges. Exercise menu mute/stop/settings, resize/fullscreen, Finder and Calculator with both confirmation prompts, Documents selection, backend restart, window reopen and Quit. See `desktop/README.md` for detailed setup, security, troubleshooting and signing notes.
+
+## Microphone packaging regression
+
+A user voice-command attempt returned a platform permission error. Inspection of the shipped signature found the hardened-runtime host missing `com.apple.security.device.audio-input`, although the microphone usage description and WKWebView/AVFoundation consent callback were present. Apple requires that entitlement for a hardened-runtime app to record audio. The original package fails the new signed-artifact verifier on that specific omission.
+
+The build now signs the native host with the Audio Input entitlement and invokes `desktop/scripts/verify-signing.py`. Backend/native launch smoke checks also invoke the verifier. The verifier checks actual signed entitlements, the usage description, the hardened-runtime flag, Node's separate JIT entitlement and bundle integrity. The corrected artifact passes; an uncorrected artifact fails. No OS privacy database, consent setting, user configuration or conversation data is changed by this repair.
+
+Physical microphone capture still requires the user's macOS consent and a fresh voice-command test after quitting and reopening the corrected app. No live transcription or paid provider requests were made during the repair.

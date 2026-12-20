@@ -53,7 +53,7 @@ def main():
             try:
                 c=http.client.HTTPConnection('127.0.0.1',port,timeout=1);c.request('GET','/');c.getresponse();raise AssertionError('Backend still listening')
             except (ConnectionError,OSError):pass
-            subprocess.run(['codesign','--verify','--deep','--strict',str(APP.parents[1])],check=True)
+            subprocess.run(['python3',str(ROOT/'desktop/scripts/verify-signing.py'),str(APP.parents[1])],check=True)
             print('Packaged backend PASS: authenticated interface/health, denied foreign clients, SQLite persistence, structured native IPC, confirmation replay rejection, pipe-death cleanup. No provider calls.')
         finally:
             reader.close()

@@ -75,8 +75,8 @@ def main():
             # Never ship an incompatible native module in the ARM64 application.
             p.unlink()
         else: run(['codesign','--force','--sign','-',p])
-    run(['codesign','--force','--sign','-','--options','runtime',APP])
-    run(['codesign','--verify','--deep','--strict',APP])
+    run(['codesign','--force','--sign','-','--options','runtime','--entitlements',ROOT/'desktop/App.entitlements',APP])
+    run([sys.executable,ROOT/'desktop/scripts/verify-signing.py',APP])
     run([contents/'MacOS/JARVIS','--self-test'])
     run([sys.executable,ROOT/'desktop/scripts/audit.py','--bundle',APP])
     manifest={'architecture':arch,'node':subprocess.check_output([str(runtime_node),'--version'],text=True).strip(),
